@@ -1,4 +1,10 @@
 package org.pdv.smt.installer.model;
 
-public record OperatingSystem() {
+public enum OperatingSystem {
+
+    WINDOWS,
+    LINUX,
+    MACOS,
+    UNKNOWN
+
 }

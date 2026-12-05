@@ -3,7 +3,7 @@
   "modules": [
     {
       "id": "smt",
-      "nome": "SMT Principal",
+      "nome": "SMT",
       "arquivo": "smt.air"
     },
     {

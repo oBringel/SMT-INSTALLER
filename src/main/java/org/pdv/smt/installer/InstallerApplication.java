@@ -7,11 +7,14 @@ import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
+import org.pdv.smt.installer.model.Architecture;
 import org.pdv.smt.installer.model.Manifest;
 import org.pdv.smt.installer.model.Modulo;
+import org.pdv.smt.installer.model.OperatingSystem;
 import org.pdv.smt.service.DownloadService;
 import org.pdv.smt.service.InstallerService;
 import org.pdv.smt.service.ManifestService;
+import org.pdv.smt.service.PlatformService;
 
 import java.io.IOException;
 import java.nio.file.Path;
@@ -21,6 +24,13 @@ public class InstallerApplication extends Application {
     @Override
     public void start(Stage stage) throws IOException {
 
+        PlatformService platformService = new PlatformService();
+        OperatingSystem sistema = platformService.detectarSistema();
+        Architecture arquitetura = platformService.detectarArquitetura();
+
+        System.out.println("Sistema operacional: " + sistema);
+        System.out.println("Arquitetura: " + arquitetura);
+
         ManifestService service = new ManifestService();
         Manifest manifest = service.carregarManifesto();
 
@@ -29,6 +39,10 @@ public class InstallerApplication extends Application {
 
         VBox root = new VBox(15);
         root.setAlignment(Pos.CENTER);
+
+
+
+
 
         for (Modulo modulo : manifest.modules()) {
             System.out.println("Nome: " + modulo.nome());

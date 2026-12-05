@@ -1,4 +1,10 @@
 package org.pdv.smt.installer;
 
-public class Laucher {
+import javafx.application.Application;
+
+public class Launcher {
+
+    public static void main(String[] args) {
+        Application.launch(InstallerApplication.class, args);
+    }
 }
