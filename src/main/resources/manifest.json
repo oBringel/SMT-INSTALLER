@@ -1,0 +1,25 @@
+{
+  "baseUrl": "http://206.42.56.78:8080/smt_server/instaladores/",
+  "modules": [
+    {
+      "id": "smt",
+      "nome": "SMT Principal",
+      "arquivo": "smt.air"
+    },
+    {
+      "id": "venda",
+      "nome": "SMT Venda",
+      "arquivo": "smt_venda.air"
+    },
+    {
+      "id": "servico",
+      "nome": "SMT Serviço",
+      "arquivo": "smt_servico.air"
+    },
+    {
+      "id": "caixa",
+      "nome": "SMT Caixa",
+      "arquivo": "smt_caixa_venda.air"
+    }
+  ]
+}
