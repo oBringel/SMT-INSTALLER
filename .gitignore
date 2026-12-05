@@ -4,6 +4,7 @@ target/
 !**/src/test/**/target/
 .kotlin
 
+/src/main/resources/manifest.json
 .idea/
 *.iml
 *.exe
@@ -19,7 +20,6 @@ manifest.json
 .idea/compiler.xml
 .idea/libraries/
 *.iws
-*.iml
 *.ipr
 
 ### Eclipse ###
