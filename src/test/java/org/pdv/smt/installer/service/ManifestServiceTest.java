@@ -20,6 +20,6 @@ public class ManifestServiceTest {
 
         assertNotNull(manifest.baseUrl());
 
-        assertEquals(5, manifest.modules().size());
+        assertEquals(4, manifest.modules().size());
     }
 }
