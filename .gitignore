@@ -46,3 +46,15 @@ build/
 
 ### Mac OS ###
 .DS_Store
+
+# Build outputs
+
+dist/
+
+# IDE
+
+# Logs
+*.log
+
+# Environment
+.env.*
