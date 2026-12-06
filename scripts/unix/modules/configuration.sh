@@ -11,7 +11,4 @@ configure_project() {
     export PATH="$JAVA_HOME/bin:$PATH"
     PACKAGE_DIR="$ROOT/target/package"
     OUTPUT_DIR="$ROOT/dist/$VERSION"
-    IMAGE_NAME="$APP_NAME"
-    if [[ "$PLATFORM" == macos ]]; then IMAGE_NAME="$APP_NAME.app"; fi
-    APP_IMAGE="$OUTPUT_DIR/$IMAGE_NAME"
 }

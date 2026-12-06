@@ -1,5 +1,5 @@
 $ErrorActionPreference = 'Stop'
-$modules = @('Configuration', 'Architecture', 'Build', 'Dependencies', 'Validation', 'Packaging', 'Distribution', 'Integrity')
+$modules = @('Configuration', 'Architecture', 'Build', 'Dependencies', 'Validation', 'Packaging', 'Integrity')
 foreach ($module in $modules)
 {
     Import-Module (Join-Path $PSScriptRoot "modules/$module.psm1") -Force -ErrorAction Stop
@@ -14,9 +14,8 @@ try
     Write-Host "[INFO] Architecture: $architecture"
     Invoke-MavenBuild
     Initialize-Dependencies -Config $config
-    New-AppImage -Config $config
-    Assert-AppImage -Config $config
-    $archive = New-DistributionArchive -Config $config -Architecture $architecture
+    $archive = New-NativeInstaller -Config $config -Architecture $architecture
+    Assert-NativeInstaller -Installer $archive
     New-Checksum -Archive $archive
     Assert-Checksum -Archive $archive
     Write-Host "[SUCCESS] Distribution ready: $archive"

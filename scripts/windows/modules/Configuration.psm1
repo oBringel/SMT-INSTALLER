@@ -25,19 +25,10 @@ function Get-ProjectConfiguration
     }
     $out = Join-Path $Root "dist/$version"
     $name = 'SMT-Installer'
-    $imageName = if ($Platform -eq 'macos')
-    {
-        "$name.app"
-    }
-    else
-    {
-        $name
-    }
     [pscustomobject]@{
         Root = $Root; Platform = $Platform; Version = $version; AppName = $name
         JarName = 'smt-installer.jar'; MainClass = 'org.pdv.smt.installer.Launcher'
         PackageDir = Join-Path $Root 'target/package'; OutputDir = $out
-        AppImage = Join-Path $out $imageName
         Java = Join-Path $jdk "bin/java$suffix"; JPackage = Join-Path $jdk "bin/jpackage$suffix"
     }
 }

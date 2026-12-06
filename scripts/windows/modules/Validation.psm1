@@ -29,37 +29,18 @@ function Test-Preflight
             throw "Missing JDK tool: $tool"
         }
     }
-    if ($actual -ne 'windows')
-    {
-        Get-Command tar -ErrorAction Stop | Out-Null
-    }
+    Get-Command candle.exe, light.exe -ErrorAction Stop | Out-Null
     if (Get-Process -Name $Config.AppName -ErrorAction SilentlyContinue)
     {
         throw 'Close SMT Installer before packaging.'
     }
 }
-function Assert-AppImage
+function Assert-NativeInstaller
 {
-    param($Config)
-    switch ($Config.Platform)
+    param([string]$Installer)
+    if (!(Test-Path -LiteralPath $Installer -PathType Leaf) -or (Get-Item -LiteralPath $Installer).Length -eq 0)
     {
-        'windows' {
-            $exe = "$( $Config.AppName ).exe"; $runtime = 'runtime'
-        }
-        'linux' {
-            $exe = "bin/$( $Config.AppName )"; $runtime = 'lib/runtime'
-        }
-        'macos' {
-            $exe = "Contents/MacOS/$( $Config.AppName )"; $runtime = 'Contents/runtime'
-        }
-    }
-    if (!(Test-Path -LiteralPath (Join-Path $Config.AppImage $exe) -PathType Leaf))
-    {
-        throw 'Launcher missing.'
-    }
-    if (!(Test-Path -LiteralPath (Join-Path $Config.AppImage $runtime) -PathType Container))
-    {
-        throw 'Runtime missing.'
+        throw 'Installer missing or empty.'
     }
 }
-Export-ModuleMember -Function Test-Preflight, Assert-AppImage
+Export-ModuleMember -Function Test-Preflight, Assert-NativeInstaller

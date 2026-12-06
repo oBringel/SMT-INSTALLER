@@ -133,7 +133,6 @@ jobs:
               'Dependencies',
               'Validation',
               'Packaging',
-              'Distribution',
               'Integrity'
           )
 
