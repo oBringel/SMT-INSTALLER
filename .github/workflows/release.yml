@@ -142,7 +142,7 @@ jobs:
 
 
       - name: Upload distribution artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: smt-installer-${{ steps.version.outputs.value }}-${{ matrix.platform }}-${{ matrix.architecture }}
           path: |
