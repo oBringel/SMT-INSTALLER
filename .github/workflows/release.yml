@@ -61,8 +61,17 @@ jobs:
           cache: maven
 
 
-      - name: Verify build environment
-        shell: ${{ matrix.shell }}
+      - name: Verify Windows build environment
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          java -version
+          mvn -version
+          jpackage --version
+
+      - name: Verify Unix build environment
+        if: matrix.platform != 'windows'
+        shell: bash
         run: |
           java -version
           mvn -version
