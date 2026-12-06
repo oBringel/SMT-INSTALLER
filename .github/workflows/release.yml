@@ -1,5 +1,176 @@
-
+name: Release - SMT Installer
 
 on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
+
+  package:
+    name: Package - ${{ matrix.platform }} ${{ matrix.architecture }}
+
+    runs-on: ${{ matrix.os }}
+
+    timeout-minutes: 30
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # WINDOWS
+          - os: windows-2022
+            platform: windows
+            architecture: x64
+            shell: pwsh
+            script: ./scripts/windows/package-windows.ps1
+
+          # LINUX
+          - os: ubuntu-24.04
+            platform: linux
+            architecture: x64
+            shell: bash
+            script: ./scripts/unix/package-linux.sh
+
+          # MACOS
+          - os: macos-15
+            platform: macos
+            architecture: arm64
+            shell: bash
+            script: ./scripts/unix/package-macos.sh
+
+    steps:
+
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          architecture: ${{ matrix.architecture }}
+          cache: maven
+
+
+      - name: Verify build environment
+        shell: ${{ matrix.shell }}
+        run: |
+          java -version
+          mvn -version
+          jpackage --version
+
+
+      - name: Read project version
+        id: version
+        shell: bash
+        run: |
+          VERSION=$(mvn -B -q -ntp help:evaluate \
+            -Dexpression=project.version \
+            -DforceStdout \
+            -Dstyle.color=never)
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Invalid project version: $VERSION"
+            exit 1
+          fi
+
+          echo "value=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "[INFO] Project version: $VERSION"
+
+
+      - name: Package Windows application
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          & "${{ matrix.script }}"
+
+
+      - name: Package Unix application
+        if: matrix.platform != 'windows'
+        shell: bash
+        run: |
+          bash "${{ matrix.script }}"
+
+
+      - name: Validate distribution files
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+          PLATFORM: ${{ matrix.platform }}
+          ARCHITECTURE: ${{ matrix.architecture }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$PLATFORM" == "windows" ]]; then
+            EXTENSION="zip"
+          else
+            EXTENSION="tar.gz"
+          fi
+
+          ARCHIVE="dist/$VERSION/smt-installer-$VERSION-$PLATFORM-$ARCHITECTURE.$EXTENSION"
+
+          if [[ ! -s "$ARCHIVE" ]]; then
+            echo "::error::Distribution archive missing or empty: $ARCHIVE"
+            exit 1
+          fi
+
+          if [[ ! -s "$ARCHIVE.sha256" ]]; then
+            echo "::error::Checksum file missing or empty."
+            exit 1
+          fi
+
+          echo "[SUCCESS] Distribution files validated."
+          ls -lh "$ARCHIVE" "$ARCHIVE.sha256"
+
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: smt-installer-${{ steps.version.outputs.value }}-${{ matrix.platform }}-${{ matrix.architecture }}
+          path: |
+            dist/${{ steps.version.outputs.value }}/*.zip
+            dist/${{ steps.version.outputs.value }}/*.tar.gz
+            dist/${{ steps.version.outputs.value }}/*.sha256
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
+
+
+
+  release-quality-gate:
+    name: Release Quality Gate
+
+    runs-on: ubuntu-24.04
+
+    timeout-minutes: 5
+
+    needs:
+      - package
+
+    if: ${{ always() }}
+
+    steps:
+
+      - name: Verify packaging results
+        shell: bash
+        env:
+          PACKAGE_RESULT: ${{ needs.package.result }}
+        run: |
+          echo "[INFO] Packaging result: $PACKAGE_RESULT"
+
+          if [[ "$PACKAGE_RESULT" != "success" ]]; then
+            echo "::error::Release Quality Gate failed."
+            exit 1
+          fi
+
+          echo "[SUCCESS] All platform packages generated."
+          echo "[SUCCESS] Distribution ready for homologation."
