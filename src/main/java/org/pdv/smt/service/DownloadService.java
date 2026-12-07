@@ -10,11 +10,14 @@ import java.nio.file.Path;
 import java.time.Duration;
 
 public class DownloadService {
-  private final HttpClient client =
-      HttpClient.newBuilder()
-          .connectTimeout(Duration.ofSeconds(15))
-          .followRedirects(HttpClient.Redirect.NORMAL)
-          .build();
+  private static class HttpClientHolder {
+
+    private static final HttpClient INSTANCE =
+        HttpClient.newBuilder()
+            .connectTimeout(Duration.ofSeconds(15))
+            .followRedirects(HttpClient.Redirect.NORMAL)
+            .build();
+  }
 
   public Path download(String url, String nomeArquivo) throws IOException, InterruptedException {
     Path pasta = Files.createTempDirectory("smt-installer");
@@ -22,7 +25,7 @@ public class DownloadService {
 
     HttpRequest request = HttpRequest.newBuilder().uri(URI.create(url)).timeout(Duration.ofMinutes(5)).GET().build();
 
-    HttpResponse<Path> response = client.send(request, HttpResponse.BodyHandlers.ofFile(destino));
+    HttpResponse<Path> response = HttpClientHolder.INSTANCE.send(request, HttpResponse.BodyHandlers.ofFile(destino));
 
     if (response.statusCode() != 200) {
       Files.deleteIfExists(destino);

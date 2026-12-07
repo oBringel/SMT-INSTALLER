@@ -1,27 +1,23 @@
 package org.pdv.smt.service;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.pdv.smt.installer.model.Manifest;
-
 import java.io.IOException;
 import java.io.InputStream;
+import org.pdv.smt.installer.model.Manifest;
 
 public class ManifestService {
-    private final ObjectMapper mapper = new ObjectMapper();
 
-    public Manifest carregarManifesto() throws IOException {
+  private final ObjectMapper mapper = new ObjectMapper();
 
-        try{
-            InputStream input = getClass().getResourceAsStream("/manifest.json");
+  public Manifest carregarManifesto() throws IOException {
 
-            if (input == null){
-                throw new IOException("Manifesto não encontrado");
-            }
+    try (InputStream input = getClass().getResourceAsStream("/manifest.json")) {
 
-            return mapper.readValue(input, Manifest.class);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
+      if (input == null) {
+        throw new IOException("Manifesto não encontrado");
+      }
 
+      return mapper.readValue(input, Manifest.class);
     }
+  }
 }
