@@ -36,11 +36,11 @@ function New-NativeInstaller
         '--vendor', 'SMT'
         '--win-menu'
         '--win-shortcut'
-    # '--icon' 'src/main/resources/images/icon-smt.ico'
+        '--icon'
+        'src/main/resources/images/icon-smt.ico'
     # Runtime configuration
         '--jlink-options'
         '--strip-debug --no-man-pages --no-header-files'
-
     # Diagnostic configuration
 
         '--verbose'
