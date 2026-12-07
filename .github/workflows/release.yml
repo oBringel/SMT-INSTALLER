@@ -15,9 +15,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {os: windows-2022, platform: windows, architecture: x64, extension: exe}
-          - {os: ubuntu-24.04, platform: linux, architecture: x64, extension: deb}
-          - {os: macos-15, platform: macos, architecture: arm64, extension: dmg}
+          - { os: windows-2022, platform: windows, architecture: x64, extension: exe }
+          - { os: ubuntu-24.04, platform: linux, architecture: x64, extension: deb }
+          - { os: macos-15, platform: macos, architecture: arm64, extension: dmg }
     steps:
       - uses: actions/checkout@v5
         with:
@@ -28,6 +28,80 @@ jobs:
           java-version: '17'
           architecture: ${{ matrix.architecture }}
           cache: maven
+
+
+      - name: Prepare application manifest
+        shell: bash
+        env:
+          SMT_MANIFEST_JSON: ${{ secrets.SMT_MANIFEST_JSON }}
+        run: |
+          set -euo pipefail
+
+          if [[ -z "$SMT_MANIFEST_JSON" ]]; then
+            echo "::error::Manifest secret not configured."
+            exit 1
+          fi
+
+          mkdir -p src/main/resources
+
+          printf '%s' "$SMT_MANIFEST_JSON" \
+            > src/main/resources/manifest.json
+
+          echo "[SUCCESS] Manifest prepared."
+
+
+      - name: Download Adobe AIR dependency
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.SMT_DEPENDENCIES_TOKEN }}
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $directory = 'src/main/resources/installers/windows'
+
+          New-Item -ItemType Directory `
+            -Path $directory -Force | Out-Null
+
+          gh release download adobe-air-32.0.0.125 `
+            --repo oBringel/SMT-INSTALLER-DEPENDENCIES `
+            --pattern AdobeAIRInstaller.exe `
+            --dir $directory
+
+          if ($LASTEXITCODE -ne 0) {
+              throw 'Adobe AIR download failed.'
+          }
+
+          Write-Host '[SUCCESS] Adobe AIR downloaded.'
+
+
+      - name: Validate Adobe AIR dependency
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          $file = 'src/main/resources/installers/windows/AdobeAIRInstaller.exe'
+
+          $expected = '6718308E10A45176155D0ECC8458BD3606308925B91F26A7D08C148CF52C9DB3'
+
+          $actual = (Get-FileHash `
+            -Path $file `
+            -Algorithm SHA256).Hash
+
+          if ($actual -ne $expected) {
+              throw 'Adobe AIR checksum mismatch.'
+          }
+
+          $signature = Get-AuthenticodeSignature -FilePath $file
+
+          if ($signature.Status -ne 'Valid') {
+              throw 'Adobe AIR signature validation failed.'
+          }
+
+          Write-Host '[SUCCESS] Adobe AIR integrity validated.'
+
+
       - name: Prepare WiX 3
         if: matrix.platform == 'windows'
         shell: pwsh
@@ -39,6 +113,7 @@ jobs:
           }
           if (!(Test-Path (Join-Path $wix 'candle.exe')) -or !(Test-Path (Join-Path $wix 'light.exe'))) { throw 'WiX 3 tools missing' }
           $wix | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+
       - name: Prepare Debian tools
         if: matrix.platform == 'linux'
         run: |
@@ -52,6 +127,7 @@ jobs:
         if: matrix.platform != 'windows'
         shell: bash
         run: bash "./scripts/unix/package-${{ matrix.platform }}.sh"
+
       - name: Validate distribution
         shell: bash
         env:
@@ -64,6 +140,7 @@ jobs:
           files=(dist/*/SMT-Installer-*-$PLATFORM-$ARCHITECTURE.$EXTENSION)
           [[ ${#files[@]} -eq 1 ]]
           [[ -s "${files[0]}" && -s "${files[0]}.sha256" ]]
+
       - name: Upload installer
         uses: actions/upload-artifact@v6
         with:
@@ -74,7 +151,9 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           compression-level: 0
+
   release-quality-gate:
+
     name: Release Quality Gate
     runs-on: ubuntu-24.04
     needs: package
