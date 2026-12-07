@@ -98,3 +98,9 @@ logs/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+
+
+
+# Permitir manifesto fictício de testes
+!/src/test/resources/manifest.json
