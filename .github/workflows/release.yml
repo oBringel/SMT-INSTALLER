@@ -36,18 +36,24 @@ jobs:
           SMT_MANIFEST_JSON: ${{ secrets.SMT_MANIFEST_JSON }}
         run: |
           set -euo pipefail
-
+          
           if [[ -z "$SMT_MANIFEST_JSON" ]]; then
             echo "::error::Manifest secret not configured."
             exit 1
           fi
-
+          
           mkdir -p src/main/resources
-
+          
           printf '%s' "$SMT_MANIFEST_JSON" \
             > src/main/resources/manifest.json
-
-          echo "[SUCCESS] Manifest prepared."
+          
+          if ! python -m json.tool \
+            src/main/resources/manifest.json > /dev/null 2>&1; then
+            echo "::error::Invalid manifest JSON."
+            exit 1
+          fi
+          
+          echo "[SUCCESS] Manifest JSON validated."
 
 
       - name: Download Adobe AIR dependency
