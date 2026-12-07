@@ -134,6 +134,38 @@ jobs:
         shell: bash
         run: bash "./scripts/unix/package-${{ matrix.platform }}.sh"
 
+      - name: Inspect Windows package
+        if: matrix.platform == 'windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+
+          Write-Host '=== APPLICATION JAR ==='
+          Get-Item target/smt-installer.jar |
+            Select-Object Name, Length
+
+          Write-Host '=== PACKAGING INPUT ==='
+          Get-ChildItem target/package -Recurse -File |
+            Select-Object Name, Length
+
+          Write-Host '=== NATIVE PACKAGING ==='
+          Get-ChildItem target -Directory -Filter 'native-*' |
+            Get-ChildItem -Recurse -File |
+            Select-Object Name, Length
+
+          Write-Host '=== FINAL DISTRIBUTION ==='
+          Get-ChildItem dist -Recurse -File |
+            Select-Object Name, @{
+              Name = 'SizeMB'
+              Expression = {
+                [math]::Round($_.Length / 1MB, 2)
+              }
+            }
+
+          Write-Host '=== EMBEDDED RESOURCES ==='
+          jar tf target/smt-installer.jar |
+            Select-String 'AdobeAIRInstaller|manifest.json|images/|views/|styles/'
+
       - name: Validate distribution
         shell: bash
         env:
@@ -146,6 +178,9 @@ jobs:
           files=(dist/*/SMT-Installer-*-$PLATFORM-$ARCHITECTURE.$EXTENSION)
           [[ ${#files[@]} -eq 1 ]]
           [[ -s "${files[0]}" && -s "${files[0]}.sha256" ]]
+
+
+
 
       - name: Upload installer
         uses: actions/upload-artifact@v6
