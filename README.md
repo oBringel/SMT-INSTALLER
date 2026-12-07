@@ -210,19 +210,31 @@ Foram observados seis testes aprovados: cinco de integridade e um de manifesto. 
 
 Workflow: `.github/workflows/release.yml`. O fluxo foi configurado para acionamento manual (`workflow_dispatch`), separado do CI. A matriz de empacotamento utiliza runners nativos por sistema operacional.
 
-``` mermaid
+### Etapa 1 — Preparação
+
+```mermaid
 flowchart TD
-    A[Acionamento manual do CD] --> B[Checkout e JDK 17]
-    B --> C[Preparar e validar manifesto]
-    C --> D[Obter dependência privada no Windows]
-    D --> E[Validar integridade e ferramentas]
-    E --> F[Maven clean verify]
-    F --> G[Preparar JAR e dependências]
-    G --> H[JPackage]
-    H --> I[SHA-256 e validação da distribuição]
-    I --> J[Upload de artefatos]
-    J --> K[Release Quality Gate]
-    K --> L[Homologação manual]
+    A["Acionamento manual do CD"] --> B["Checkout e JDK 17"]
+    B --> C["Preparar e validar<br/>manifesto"]
+    C --> D["Obter dependência<br/>privada no Windows"]
+    D --> E["Validar integridade<br/>e ferramentas"]
+```
+
+### Etapa 2 — Build e empacotamento
+
+```mermaid
+flowchart TD
+    F["Maven clean verify"] --> G["Preparar JAR<br/>e dependências"]
+    G --> H["JPackage"]
+```
+
+### Etapa 3 — Distribuição e homologação
+
+```mermaid
+flowchart TD
+    I["SHA-256 e validação<br/>da distribuição"] --> J["Upload de artefatos"]
+    J --> K["Release Quality Gate"]
+    K --> L["Homologação manual"]
 ```
 
 ### Configuração privada
