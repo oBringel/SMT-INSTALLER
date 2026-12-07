@@ -1,0 +1,27 @@
+ .shell { -fx-background-color: #f5f6f8; -fx-padding: 26 34 22 34; -fx-font-family: "Segoe UI"; }
+.header { -fx-padding: 0 0 8 0; }
+.heading { -fx-font-size: 26px; -fx-font-weight: bold; -fx-text-fill: #252b33; }
+.subtitle { -fx-font-size: 13px; -fx-text-fill: #606975; }
+.module-button { -fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #d8dce2; -fx-border-radius: 10; -fx-border-width: 1; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #333b45; -fx-cursor: hand; -fx-alignment: CENTER_LEFT; -fx-padding: 12 20; }
+.module-button:hover {
+    -fx-background-color: #fff1ef;
+    -fx-border-color: #d8dce2;
+    -fx-border-width: 1;
+    -fx-text-fill: #a91c12;
+    -fx-cursor: hand;
+}
+
+.module-button:focused,
+.module-button:focused:hover,
+.module-button:pressed {
+    -fx-border-color: #d8dce2;
+    -fx-border-width: 1;
+    -fx-focus-color: transparent;
+    -fx-faint-focus-color: transparent;
+}
+.module-button:disabled { -fx-opacity: 0.55; -fx-cursor: default; }
+.status-panel { -fx-background-color: white; -fx-background-radius: 10; -fx-border-color: #d8dce2; -fx-border-radius: 10; -fx-padding: 14; }
+.eyebrow { -fx-font-size: 10px; -fx-font-weight: bold; -fx-text-fill: #606975; }
+.status-text { -fx-font-size: 14px; -fx-text-fill: #303740; }
+.progress-indicator { -fx-progress-color: #d92317; }
+.footer { -fx-font-size: 11px; -fx-text-fill: #606975; }

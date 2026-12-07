@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.image.*?>
+<?import javafx.scene.layout.*?>
+<VBox xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/17"
+      fx:controller="org.pdv.smt.controller.InstallerController" stylesheets="@../styles/installer.css"
+      styleClass="shell" spacing="18" alignment="TOP_CENTER">
+
+    <VBox alignment="CENTER" spacing="8" styleClass="header">
+        <ImageView fitWidth="170" preserveRatio="true">
+            <image>
+                <Image url="@../images/logo-smt.png"/>
+            </image>
+        </ImageView>
+        <Label text="Central de instalação" styleClass="heading"/>
+        <Label text="Selecione o módulo que deseja instalar." styleClass="subtitle"/>
+    </VBox>
+
+    <TilePane fx:id="modules" prefColumns="2" hgap="14" vgap="14" alignment="CENTER" maxWidth="544"/>
+
+    <HBox alignment="CENTER_LEFT" spacing="12" styleClass="status-panel" maxWidth="544">
+        <ProgressIndicator fx:id="progress" visible="false" prefWidth="26" prefHeight="26" maxWidth="26" maxHeight="26"
+                           progress="-1"/>
+        <VBox spacing="4" HBox.hgrow="ALWAYS">
+            <Label text="STATUS DA OPERAÇÃO" styleClass="eyebrow"/>
+            <Label fx:id="status" text="Pronto para iniciar" wrapText="true" styleClass="status-text"/>
+        </VBox>
+    </HBox>
+
+    <Region VBox.vgrow="ALWAYS"/>
+    <HBox alignment="CENTER_LEFT">
+        <Label text="SMT Systems • Instalador de módulos" styleClass="footer"/>
+        <Region HBox.hgrow="ALWAYS"/>
+        <Label fx:id="platform" styleClass="footer"/>
+    </HBox>
+</VBox>
