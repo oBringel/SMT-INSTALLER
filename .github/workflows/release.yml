@@ -1,6 +1,8 @@
 name: Release - SMT Installer
 on:
   workflow_dispatch:
+  workflow_call:
+
 permissions:
   contents: read
 concurrency:
@@ -205,3 +207,19 @@ jobs:
           PACKAGE_RESULT: ${{ needs.package.result }}
         run: |
           test "$PACKAGE_RESULT" = success
+  # CD - DEVELOPMENT DISTRIBUTION
+
+  package-develop:
+    name: CD - Development Distribution
+
+    needs:
+      - quality-gate
+
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/develop' &&
+      needs.quality-gate.result == 'success'
+
+    uses: ./.github/workflows/release.yml
+
+    secrets: inherit

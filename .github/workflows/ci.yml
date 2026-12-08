@@ -2,10 +2,15 @@ name: CI - SMT Installer
 
 on:
   push:
-    branches: [ main ]
-
+    branches:
+      - main
+      - develop
+    tags:
+      - "v*"
   pull_request:
-    branches: [ main ]
+    branches:
+      - main
+      - develop
 
   workflow_dispatch:
 
