@@ -1,11 +1,22 @@
+
 function New-NativeInstaller
 {
     param(
+        [Parameter(Mandatory)]
         $Config,
-        [string]$Architecture
+
+        [Parameter(Mandatory)]
+        [string]$Architecture,
+
+        [ValidateSet('msi', 'exe')]
+        [string]$InstallerType = 'exe'
     )
 
-    $destination = Join-Path $Config.OutputDir "$( $Config.AppName )-$( $Config.Version )-windows-$Architecture.exe"
+    $ErrorActionPreference = 'Stop'
+
+    $fileName = "$($Config.AppName)-$($Config.Version)-windows-$Architecture.$InstallerType"
+
+    $destination = Join-Path $Config.OutputDir $fileName
 
     if (Test-Path -LiteralPath $destination)
     {
@@ -16,17 +27,16 @@ function New-NativeInstaller
         -Path $Config.OutputDir -Force | Out-Null
 
     $stage = Join-Path $Config.Root (
-            'target/native-' + [guid]::NewGuid().ToString('N')
+        'target/native-' + [guid]::NewGuid().ToString('N')
     )
 
     New-Item -ItemType Directory `
-        -Path $stage | Out-Null
+        -Path $stage -Force | Out-Null
 
-    Write-Host '[INFO] Generating Windows installer...'
+    Write-Host "[INFO] Generating Windows $InstallerType installer..."
 
-    # JPackage configuration
     $jpackageArgs = @(
-        '--type', 'exe'
+        '--type', $InstallerType
         '--name', $Config.AppName
         '--app-version', $Config.Version
         '--input', $Config.PackageDir
@@ -34,39 +44,50 @@ function New-NativeInstaller
         '--main-class', $Config.MainClass
         '--dest', $stage
         '--vendor', 'SMT'
+
+        # Original Windows configuration
         '--win-menu'
         '--win-shortcut'
+
+        # Application icon
         '--icon'
-        'src/main/resources/images/icon-smt.ico'
-    # Runtime configuration
+        (Join-Path $Config.Root 'src/main/resources/images/icon-smt.ico')
+
+        # Runtime configuration
         '--jlink-options'
         '--strip-debug --no-man-pages --no-header-files'
-    # Diagnostic configuration
 
+        # Diagnostic configuration
         '--verbose'
     )
+
+    Write-Host "[DEBUG] JPackage arguments:"
+    Write-Host ($jpackageArgs -join ' ')
 
     & $Config.JPackage @jpackageArgs | Out-Host
 
     if ($LASTEXITCODE -ne 0)
     {
-        throw 'JPackage failed.'
+        throw "JPackage failed for $InstallerType."
     }
 
     $files = @(
         Get-ChildItem -LiteralPath $stage `
-            -File -Filter '*.exe'
+            -File -Filter "*.$InstallerType"
     )
 
     if ($files.Count -ne 1)
     {
-        throw 'Expected exactly one EXE installer.'
+        throw "Expected exactly one $InstallerType installer."
     }
 
     Move-Item `
         -LiteralPath $files[0].FullName `
         -Destination $destination `
         -ErrorAction Stop
+
+    Write-Host "[SUCCESS] Installer generated: $destination" `
+        -ForegroundColor Green
 
     return $destination
 }
